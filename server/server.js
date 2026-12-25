@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
   securityHeaders(res);
   const url = new URL(req.url, 'http://x');
   const pathname = url.pathname;
-  const ip = req.socket.remoteAddress;
+  const ip = (config.trustProxy && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
   try {
     const art = pathname.match(/^\/art\/(poster|backdrop|genre)\/([\w-]+)\.svg$/);
     if (art && req.method === 'GET') { if (serveArt(res, art[1], art[2])) return; }
@@ -124,6 +124,6 @@ const server = http.createServer(async (req, res) => {
 
 
 if (process.env.NODE_ENV !== 'test') {
-  server.listen(config.port, () => console.log(`OD CINEMA → ${config.publicUrl}  (AI: ${config.ai.enabled ? 'on' : 'off'}, QPay: ${config.qpay.configured ? 'on' : 'DEMO'}, Card: ${config.stripe.configured ? 'on' : 'DEMO'})`));
+  server.listen(config.port, config.host, () => console.log(`OD CINEMA → ${config.publicUrl}  (AI: ${config.ai.enabled ? 'on' : 'off'}, QPay: ${config.qpay.configured ? 'on' : 'DEMO'}, Card: ${config.stripe.configured ? 'on' : 'DEMO'})`));
 }
 export { server };

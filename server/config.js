@@ -22,6 +22,9 @@ if (!e.APP_KEY && !fs.existsSync(keyFile)) fs.writeFileSync(keyFile, crypto.rand
 
 export const config = {
   port: Number(e.PORT || 3000),
+  host: e.HOST || undefined, // HOST=127.0.0.1 behind a reverse proxy
+  // Behind Caddy/nginx every request comes from 127.0.0.1; the proxy appends the real client IP to X-Forwarded-For.
+  trustProxy: e.TRUST_PROXY === '1',
   publicUrl: (e.PUBLIC_URL || `http://localhost:${e.PORT || 3000}`).replace(/\/$/, ''),
   appKey: e.APP_KEY || fs.readFileSync(keyFile, 'utf8').trim(),
   secureCookies: (e.PUBLIC_URL || '').startsWith('https://'),
