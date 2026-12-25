@@ -60,6 +60,7 @@ GitHub Pages сервер ажиллуулдаггүй тул тэнд **зөв�
 - `npm run build:static` → `dist/` (BASE_PATH-аар зам тохируулна, анхдагч `/od-cinema`; root домэйнд `BASE_PATH=""`).
 - Build нь түр сан үүсгээд жинхэнэ серверийн route-уудыг зочноор дуудаж `dist/data.json`-д хадгална; `public/js/static.js` браузерт `/api` дуудлагад тэр файлаас хариулна.
 - `main` руу push хийхэд `.github/workflows/pages.yml` тест ажиллуулж, build хийгээд Pages руу байршуулна.
+- Одоогоор GitHub Actions данс түгжигдсэн тул workflow-г унтраасан; Pages нь `gh-pages` салбараас үйлчилнэ. Шинэчлэх: `npm run build:static`, дараа нь `dist/`-ийн агуулгыг `gh-pages` салбар руу push хийнэ. Actions сэргэвэл workflow-г асааж, Pages-ийн source-ийг «GitHub Actions» болгоно.
 
 ## Production
 `PUBLIC_URL`-д https домэйн өгвөл cookie `Secure` болно. Nginx/Caddy reverse proxy ард ажиллуулж, `storage/`-ийг backup хийнэ. Олон instance ажиллуулах бол rate limit-ийг Redis руу, SQLite-г MySQL/PostgreSQL руу шилжүүлнэ.
