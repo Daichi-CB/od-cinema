@@ -62,5 +62,15 @@ GitHub Pages сервер ажиллуулдаггүй тул тэнд **зөв�
 - `main` руу push хийхэд `.github/workflows/pages.yml` тест ажиллуулж, build хийгээд Pages руу байршуулна.
 - Одоогоор GitHub Actions данс түгжигдсэн тул workflow-г унтраасан; Pages нь `gh-pages` салбараас үйлчилнэ. Шинэчлэх: `npm run build:static`, дараа нь `dist/`-ийн агуулгыг `gh-pages` салбар руу push хийнэ. Actions сэргэвэл workflow-г асааж, Pages-ийн source-ийг «GitHub Actions» болгоно.
 
+## Серверт байршуулах (бүрэн платформ)
+
+Ubuntu 22.04/24.04 сервер (Oracle Cloud Free, Vultr, Hetzner; x86 эсвэл ARM) дээр домэйны `A` бичлэгийг серверийн IP руу заагаад:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Daichi-CB/od-cinema/main/deploy/setup.sh | sudo bash -s -- таны-домэйн.com
+```
+
+Node 24, FFmpeg, Caddy (HTTPS автоматаар), systemd service, firewall (80/443), fail2ban, автомат аюулгүй байдлын шинэчлэлт, өдөр бүрийн сангийн нөөц (`/opt/odcinema/storage/backups`, 14 хоног) тохируулна. Супер админы нууц үгийг төгсгөлд нь нэг удаа хэвлэнэ. Дахин ажиллуулбал кодыг шинэчилнэ (`.env`, сан, файлууд хадгалагдана). Нөөцийг үе үе серверээс гадагш татаж хадгалаарай.
+
 ## Production
 `PUBLIC_URL`-д https домэйн өгвөл cookie `Secure` болно. Nginx/Caddy reverse proxy ард ажиллуулж, `storage/`-ийг backup хийнэ. Олон instance ажиллуулах бол rate limit-ийг Redis руу, SQLite-г MySQL/PostgreSQL руу шилжүүлнэ.
