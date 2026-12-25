@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090E">
+<title>OD CINEMA — Кино ертөнц эндээс эхэлнэ.</title>
+<meta name="description" content="Монгол хэл дээрх кино стриминг платформын статик демо.">
+<link rel="icon" href="/od-cinema/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/od-cinema/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="/od-cinema/css/app.css">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+<script>window.ODC_BASE = "/od-cinema";</script>
+<script type="module" src="/od-cinema/js/static.js"></script>
+<script type="module" src="/od-cinema/js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#app">Үндсэн агуулга руу шилжих</a>
+<div class="grain" aria-hidden="true"></div>
+<div id="notice" class="notice" hidden></div>
+<header class="nav" id="nav">
+  <a href="/od-cinema/" class="brand" aria-label="OD CINEMA нүүр"><img src="/od-cinema/logo.svg" alt="" width="34" height="34"><span class="brand-name">OD <b>CINEMA</b></span></a>
+  <nav class="nav-links" aria-label="Үндсэн цэс">
+    <a href="/od-cinema/" data-i18n>Нүүр</a><a href="/od-cinema/movies" data-i18n>Бүх кино</a><a href="/od-cinema/new" data-i18n>Шинээр нэмэгдсэн</a><a href="/od-cinema/genres" data-i18n>Төрөл жанр</a>
+    <a href="/od-cinema/mongolian" data-i18n>Монгол кино</a><a href="/od-cinema/ai-films" data-i18n>AI кино</a><a href="/od-cinema/my-list" data-i18n>Миний жагсаалт</a>
+  </nav>
+  <div class="nav-actions">
+    <form class="nav-search" role="search" action="/movies">
+      <i data-lucide="search"></i><input name="q" type="search" placeholder="Хайх..." aria-label="Хайх" autocomplete="off">
+      <div class="suggest" hidden></div>
+    </form>
+    <a class="icon-btn only-mobile" href="/od-cinema/movies?focus=1" aria-label="Хайх"><i data-lucide="search"></i></a>
+    <button class="icon-btn lang-btn hide-mobile" id="langBtn" aria-label="Хэл солих">MN</button>
+    <a class="icon-btn" href="/od-cinema/notifications" id="bellBtn" aria-label="Мэдэгдэл" hidden><i data-lucide="bell"></i><span class="dot" hidden></span></a>
+    <div id="userSlot"></div>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="footer">
+  <div class="footer-in">
+    <div><a href="/od-cinema/" class="brand"><img src="/od-cinema/logo.svg" alt="" width="28" height="28"><span class="brand-name">OD <b>CINEMA</b></span></a>
+      <p class="muted" id="footTagline">Кино ертөнц эндээс эхэлнэ.</p></div>
+    <div class="footer-links">
+      <a href="/od-cinema/premium">Premium</a><a href="/od-cinema/upload">Кино оруулах</a><a href="/od-cinema/ai">CINE AI</a><a href="/od-cinema/privacy">Нууцлалын бодлого</a><a href="/od-cinema/terms">Үйлчилгээний нөхцөл</a><a href="/od-cinema/copyright">Зохиогчийн эрхийн гомдол</a>
+    </div>
+  </div>
+  <p class="footer-copy">© <span id="year"></span> OD CINEMA. Демо гэж тэмдэглэсэн бүтээлүүд нь платформын ажиллагааг харуулах жишээ контент.</p>
+</footer>
+<nav class="bottom-nav" aria-label="Гар утасны цэс">
+  <a href="/od-cinema/" data-tab="/"><i data-lucide="house"></i><span>Нүүр</span></a>
+  <a href="/od-cinema/movies" data-tab="/movies"><i data-lucide="clapperboard"></i><span>Кино</span></a>
+  <a href="/od-cinema/ai" data-tab="/ai"><i data-lucide="sparkles"></i><span>AI хайлт</span></a>
+  <a href="/od-cinema/my-list" data-tab="/my-list"><i data-lucide="bookmark"></i><span>Жагсаалт</span></a>
+  <a href="/od-cinema/profile" data-tab="/profile"><i data-lucide="user-round"></i><span>Профайл</span></a>
+</nav>
+<button class="chat-fab" id="chatFab" aria-label="CINE AI туслах нээх"><i data-lucide="sparkles"></i><span>CINE AI</span></button>
+<aside class="chat" id="chat" aria-label="CINE AI туслах" hidden>
+  <header><div><b>CINE AI</b><small id="chatMode">кино туслах</small></div><button class="icon-btn" id="chatClose" aria-label="Хаах"><i data-lucide="x"></i></button></header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <form class="chat-form" id="chatForm"><input name="m" placeholder="Ямар кино үзэх вэ?" autocomplete="off" maxlength="1000" aria-label="Мессеж"><button class="btn btn-primary btn-icon" aria-label="Илгээх"><i data-lucide="send"></i></button></form>
+</aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

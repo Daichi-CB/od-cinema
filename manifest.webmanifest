@@ -1,0 +1,2 @@
+{ "name": "OD CINEMA", "short_name": "OD CINEMA", "start_url": "/od-cinema/", "display": "standalone", "background_color": "#08090E", "theme_color": "#08090E",
+  "icons": [{ "src": "/od-cinema/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
