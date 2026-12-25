@@ -13,7 +13,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 echo "==> Packages: Node.js 24, FFmpeg, Caddy, SQLite CLI, fail2ban, automatic security updates"
 apt-get update -q
-apt-get install -yq ca-certificates curl gnupg git ffmpeg sqlite3 fail2ban unattended-upgrades debian-keyring debian-archive-keyring apt-transport-https
+apt-get install -yq ca-certificates curl gnupg git ffmpeg sqlite3 cron fail2ban unattended-upgrades debian-keyring debian-archive-keyring apt-transport-https
 if ! node -v 2>/dev/null | grep -q '^v24'; then
   curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
   apt-get install -yq nodejs
@@ -38,10 +38,10 @@ fi
 
 echo "==> App code in $APP"
 id odcinema >/dev/null 2>&1 || useradd --system --home "$APP" --shell /usr/sbin/nologin odcinema
-if [ -d "$APP/.git" ]; then sudo -u odcinema git -C "$APP" pull --ff-only; else git clone --depth 1 "$REPO" "$APP"; fi
+if [ -d "$APP/.git" ]; then runuser -u odcinema -- git -C "$APP" pull --ff-only; else git clone --depth 1 "$REPO" "$APP"; fi
 mkdir -p "$APP/storage/backups"
 chown -R odcinema:odcinema "$APP"
-(cd "$APP" && sudo -u odcinema npm ci --omit=dev --no-audit --no-fund)
+(cd "$APP" && runuser -u odcinema -- npm ci --omit=dev --no-audit --no-fund)
 
 if [ ! -f "$APP/.env" ]; then
   ADMIN_PW="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)"
