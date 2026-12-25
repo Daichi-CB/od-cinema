@@ -3,7 +3,7 @@ import { config } from './config.js';
 import { db, one, all, run, now, tx, getSetting, allSettings, hashPassword, verifyPassword } from './db.js';
 import {
   fail, str, int, oneOf, isEmail, slugify, need, can, permsOf, createSession, clearCookie, rateLimit, audit, notify, notifyAdmins, sendMail,
-  sha256, rand, card, MOVIE_SELECT, PUBLISHED, img, subscriptionState, hasPremium,
+  sha256, rand, card, MOVIE_SELECT, PUBLISHED, img, subscriptionState, hasPremium, isLocked,
 } from './lib.js';
 import { attachUpload, queueProcessing } from './media.js';
 import { recommendFor } from './ai.js';
@@ -213,9 +213,10 @@ route('GET', '/api/movies/:slug', (ctx) => {
   const m = loadMovieFor(ctx, ctx.params.slug);
   const c = card(m);
   const people = all('SELECT p.id,p.name,p.bio,mc.role,mc.character FROM movie_cast mc JOIN people p ON p.id=mc.person_id WHERE mc.movie_id=? ORDER BY mc.role, mc.sort', m.id);
+  let epIndex = 0;
   const seasons = all('SELECT * FROM seasons WHERE movie_id=? ORDER BY number', m.id).map((s) => ({
     ...s, episodes: all('SELECT e.*, (SELECT 1 FROM video_files v WHERE v.episode_id=e.id LIMIT 1) has_video FROM episodes e WHERE season_id=? ORDER BY number', s.id)
-      .map((e) => ({ ...e, progress: ctx.user ? one('SELECT position,duration,completed FROM watch_progress WHERE user_id=? AND movie_id=? AND episode_id=?', ctx.user.id, m.id, e.id) : null })),
+      .map((e) => ({ ...e, locked: isLocked(m, ctx.user, epIndex++), progress: ctx.user ? one('SELECT position,duration,completed FROM watch_progress WHERE user_id=? AND movie_id=? AND episode_id=?', ctx.user.id, m.id, e.id) : null })),
   }));
   const gids = all('SELECT genre_id FROM movie_genres WHERE movie_id=?', m.id).map((g) => g.genre_id);
   const similar = gids.length ? all(`${MOVIE_SELECT} WHERE ${PUBLISHED} AND m.id<>? AND EXISTS (SELECT 1 FROM movie_genres mg WHERE mg.movie_id=m.id AND mg.genre_id IN (${gids.map(() => '?').join(',')}))
@@ -237,7 +238,7 @@ route('GET', '/api/movies/:slug', (ctx) => {
       in_list: !!one("SELECT 1 FROM watchlist WHERE user_id=? AND movie_id=? AND list='later'", u.id, m.id),
       rating: one('SELECT score FROM ratings WHERE user_id=? AND movie_id=?', u.id, m.id)?.score || null,
       progress: one('SELECT position,duration,completed,episode_id FROM watch_progress WHERE user_id=? AND movie_id=? ORDER BY updated_at DESC LIMIT 1', u.id, m.id) || null,
-      can_watch: !m.is_premium || hasPremium(u), can_edit: u.id === m.uploader_id || can(u, 'movies.manage'),
+      can_watch: !isLocked(m, u, 0), can_edit: u.id === m.uploader_id || can(u, 'movies.manage'),
     } : null,
     likes: one('SELECT count(*) n FROM likes WHERE movie_id=?', m.id).n,
   };
@@ -385,7 +386,7 @@ function movieFields(b, user, existing) {
     trailer_url: b.trailer_url ? str(b.trailer_url, { max: 500 }) : null,
   };
   if (f.trailer_url && !/^https:\/\//.test(f.trailer_url)) fail(422, 'Trailer холбоос https:// -ээр эхлэх ёстой');
-  if (can(user, 'movies.manage')) { f.is_premium = b.is_premium ? 1 : 0; f.hue = int(b.hue, { min: 0, max: 360, def: existing?.hue ?? Math.floor(Math.random() * 360) }); f.scene = b.scene ? oneOf(b.scene, ['space', 'city', 'steppe', 'desert', 'mountains', 'forest', 'ocean', 'abstract'], 'Scene') : (existing?.scene || 'abstract'); }
+  if (can(user, 'movies.manage')) { f.is_premium = b.is_premium ? 1 : 0; f.free_episodes = int(b.free_episodes, { min: 0, max: 500, name: 'Үнэгүй анги', def: 0 }); f.hue = int(b.hue, { min: 0, max: 360, def: existing?.hue ?? Math.floor(Math.random() * 360) }); f.scene = b.scene ? oneOf(b.scene, ['space', 'city', 'steppe', 'desert', 'mountains', 'forest', 'ocean', 'abstract'], 'Scene') : (existing?.scene || 'abstract'); }
   if (b.poster_upload) f.poster = attachUpload(user, b.poster_upload, 'image');
   if (b.backdrop_upload) f.backdrop = attachUpload(user, b.backdrop_upload, 'image');
   return f;

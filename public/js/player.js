@@ -148,7 +148,7 @@ export async function watchPage({ app, params, query, isCurrent }) {
   // Restore preferred subtitle language (Mongolian first)
   v.addEventListener('loadedmetadata', () => { const want = localStorage.getItem('sub'); [...v.textTracks].forEach((t) => (t.mode = want && t.language === want ? 'showing' : 'hidden')); }, { once: true });
   function epsMenu() {
-    menu({ k: 'eps', body: `<h4>Ангиуд</h4>${d.episodes.map((e) => `<button data-e="${e.id}" class="${e.id === d.episode_id ? 'on' : ''}">${e.season}x${e.number} ${esc(e.title || '')}${e.progress?.completed ? ' ✓' : ''}</button>`).join('')}` }, (el) => {
+    menu({ k: 'eps', body: `<h4>Ангиуд</h4>${d.episodes.map((e) => `<button data-e="${e.id}" class="${e.id === d.episode_id ? 'on' : ''}">${e.season}x${e.number} ${esc(e.title || '')}${e.progress?.completed ? ' ✓' : ''}${e.locked ? ' · Premium' : ''}</button>`).join('')}` }, (el) => {
       el.onclick = (e) => { const b = e.target.closest('[data-e]'); if (b) { save(); go(`/watch/${m.slug}?ep=${b.dataset.e}`, { replace: true }); } };
     });
   }

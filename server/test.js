@@ -123,6 +123,13 @@ test('AI search falls back to rules without an API key and only returns catalog 
 test('premium gating + payments: demo mode, bank transfer, admin approval, idempotency, expiry', async () => {
   const premiumSlug = 'munkh-tengeriin-dor';
   assert.equal((await user(`/api/play/${premiumSlug}`)).status, 402, 'free user blocked from premium movie');
+  // Premium series with 2 free episodes: 1-2 play, 3 is locked, and the lock shows in the lists.
+  const ser = (await user('/api/movies/hotyn-zurh')).data, eps = ser.seasons[0].episodes;
+  assert.deepEqual(eps.map((e) => e.locked), [false, false, true]);
+  assert.equal(ser.me.can_watch, true);
+  assert.equal((await user(`/api/play/hotyn-zurh?ep=${eps[1].id}`)).status, 200, 'free episode plays');
+  const locked = await user(`/api/play/hotyn-zurh?ep=${eps[2].id}`);
+  assert.equal(locked.status, 402); assert.equal(locked.data.premium_required, true);
   const q = await user('/api/payments/checkout', { method: 'POST', body: { method: 'qpay' } });
   assert.equal(q.status, 503); assert.equal(q.data.demo, true, 'QPay without config = DEMO MODE, no fake success');
   assert.equal((await user('/api/payments/checkout', { method: 'POST', body: { method: 'card' } })).status, 503);
@@ -155,6 +162,7 @@ test('premium gating + payments: demo mode, bank transfer, admin approval, idemp
   assert.equal(me.subscription.state, 'ACTIVE');
   assert.ok(me.subscription.days_left === 30 || me.subscription.days_left === 31);
   assert.equal((await user(`/api/play/${premiumSlug}`)).status, 200, 'premium unlocks');
+  assert.equal((await user(`/api/play/hotyn-zurh?ep=${eps[2].id}`)).status, 200, 'premium unlocks later episodes');
   const st = (await admin('/api/admin/payments/stats')).data;
   assert.equal(st.total.s, 3000);
   assert.equal(st.active_premium, 1);

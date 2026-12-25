@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { route } from './router.js';
 import { ROOT, config } from './config.js';
 import { one, all, run, now, getSetting } from './db.js';
-import { fail, str, int, need, can, hasPremium, rand, card, MOVIE_SELECT, rateLimit, notify } from './lib.js';
+import { fail, str, int, need, can, hasPremium, isLocked, rand, card, MOVIE_SELECT, rateLimit, notify } from './lib.js';
 
 const STORE = process.env.STORAGE_DIR || path.join(ROOT, 'storage');
 const DIRS = { tmp: 'tmp', video: 'video', image: 'image', subtitle: 'subtitle', receipt: 'receipt', hls: 'hls' };
@@ -187,7 +187,6 @@ route('GET', '/api/play/:slug', (ctx) => {
   const m = one(`${MOVIE_SELECT} WHERE m.slug=?`, ctx.params.slug) || fail(404, 'Кино олдсонгүй');
   const staff = can(u, 'movies.manage') || can(u, 'uploads.review');
   if (m.status !== 'published' && m.uploader_id !== u.id && !staff) fail(404, 'Кино олдсонгүй');
-  if (m.is_premium && !hasPremium(u)) fail(402, 'Энэ кино зөвхөн Premium хэрэглэгчдэд', { premium_required: true });
   const episodes = all('SELECT e.*, s.number season FROM episodes e JOIN seasons s ON s.id=e.season_id WHERE s.movie_id=? ORDER BY s.number, e.number', m.id);
   let epId = 0;
   if (episodes.length) {
@@ -195,11 +194,14 @@ route('GET', '/api/play/:slug', (ctx) => {
     const resume = one('SELECT episode_id FROM watch_progress WHERE user_id=? AND movie_id=? AND episode_id>0 ORDER BY updated_at DESC LIMIT 1', u.id, m.id);
     epId = episodes.find((e) => e.id === want)?.id || resume?.episode_id || episodes[0].id;
   }
+  if (isLocked(m, u, episodes.length ? episodes.findIndex((e) => e.id === epId) : Infinity)) {
+    fail(402, episodes.length && m.free_episodes ? `Энэ анги зөвхөн Premium хэрэглэгчдэд. Эхний ${m.free_episodes} анги үнэгүй.` : 'Энэ кино зөвхөн Premium хэрэглэгчдэд', { premium_required: true });
+  }
   const files = all(`SELECT * FROM video_files WHERE movie_id=? AND kind='main' AND ${epId ? 'episode_id=?' : 'episode_id IS NULL'}`, ...(epId ? [m.id, epId] : [m.id]));
   if (!files.length) fail(404, 'Энэ кинонд видео файл хараахан байршаагүй байна');
   const idx = episodes.findIndex((e) => e.id === epId);
   return {
-    movie: card(m), episode_id: epId, episodes: episodes.map((e) => ({ id: e.id, season: e.season, number: e.number, title: e.title, progress: one('SELECT position,duration,completed FROM watch_progress WHERE user_id=? AND movie_id=? AND episode_id=?', u.id, m.id, e.id) || null })),
+    movie: card(m), episode_id: epId, episodes: episodes.map((e, i) => ({ id: e.id, season: e.season, number: e.number, title: e.title, locked: isLocked(m, u, i), progress: one('SELECT position,duration,completed FROM watch_progress WHERE user_id=? AND movie_id=? AND episode_id=?', u.id, m.id, e.id) || null })),
     next_episode: idx >= 0 && episodes[idx + 1] ? episodes[idx + 1].id : null,
     sources: sourcesFor(files, u),
     subtitles: all(`SELECT id,lang,label FROM subtitles WHERE movie_id=? AND (episode_id IS NULL OR episode_id=?)`, m.id, epId || null).map((s) => ({ ...s, url: `/media/sub/${s.id}.vtt` })),

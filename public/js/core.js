@@ -128,7 +128,7 @@ export const skeletonGrid = (n = 12) => `<div class="grid">${Array.from({ length
 export const skeletonRail = (n = 8) => `<div class="rail">${Array.from({ length: n }, () => '<div><div class="skel skel-poster"></div><div class="skel skel-line"></div></div>').join('')}</div>`;
 export const ratingHtml = (m) => (m.rating_count ? `<span class="rating" title="${m.rating_count} үнэлгээ">${ic('star')}${m.rating}</span>` : '');
 export function badges(m, { compact } = {}) {
-  return [m.is_new && !compact ? '<span class="badge badge-new">NEW</span>' : '', m.is_premium ? '<span class="badge badge-premium">Premium</span>' : '', m.is_ai ? '<span class="badge badge-ai">AI</span>' : '',
+  return [m.is_new && !compact ? '<span class="badge badge-new">NEW</span>' : '', m.is_premium ? `<span class="badge badge-premium">${m.free_episodes && !compact ? `Premium · ${m.free_episodes} анги үнэгүй` : 'Premium'}</span>` : '', m.is_ai ? '<span class="badge badge-ai">AI</span>' : '',
     m.is_demo ? '<span class="badge badge-demo" title="Платформын ажиллагааг харуулах жишээ контент">Демо</span>' : ''].join('');
 }
 export function movieCard(m, { progress } = {}) {

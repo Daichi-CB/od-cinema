@@ -110,6 +110,8 @@ CREATE TABLE IF NOT EXISTS bank_transfer_requests (id INTEGER PRIMARY KEY, user_
   admin_note TEXT, reviewed_by INTEGER REFERENCES users(id), reviewed_at TEXT, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS payment_audit_logs (id INTEGER PRIMARY KEY, transaction_id INTEGER REFERENCES payment_transactions(id), action TEXT NOT NULL, performed_by INTEGER, details TEXT, created_at TEXT NOT NULL);
 `);
+// Added after the first release: premium series may leave their first N episodes free.
+if (!all('PRAGMA table_info(movies)').some((c) => c.name === 'free_episodes')) db.exec('ALTER TABLE movies ADD COLUMN free_episodes INTEGER DEFAULT 0');
 
 // ---------- seed ----------
 const ROLES = [['super_admin', 'Super Admin', 100], ['admin', 'Админ', 80], ['moderator', 'Модератор', 60], ['creator', 'Контент бүтээгч', 40], ['premium', 'Premium хэрэглэгч', 20], ['user', 'Энгийн хэрэглэгч', 10]];
@@ -205,7 +207,7 @@ const DEMO = [
     summary: 'Шинэ хөршийн хачирхалтай зан нэгэн байрны оршин суугчдыг гайхалтай найзууд болгоно.', dir: ['Демо найруулагч'], cast: [], video: CLIP.d },
   { slug: 'hiliin-daichid', title: 'Хилийн дайчид', title_en: 'Border Warriors', year: 2022, country: 'Олон улс', dur: 138, age: '16+', g: ['war', 'action', 'history'], scene: 'mountains', hue: 10, premium: 1,
     summary: 'Уулын хил дээр бүслэгдсэн цөөн цэрэг найз нөхөрлөл, эр зоригоо сорино.', dir: ['Демо найруулагч'], cast: [], video: CLIP.e },
-  { slug: 'hotyn-zurh', title: 'Хотын зүрх', title_en: 'Heart of the City', year: 2026, country: 'Монгол', dur: 45, age: '12+', g: ['drama'], scene: 'city', hue: 300, mn: 1, mncat: 'series', kind: 'series',
+  { slug: 'hotyn-zurh', title: 'Хотын зүрх', title_en: 'Heart of the City', year: 2026, country: 'Монгол', dur: 45, age: '12+', g: ['drama'], scene: 'city', hue: 300, mn: 1, mncat: 'series', kind: 'series', premium: 1, free_eps: 2,
     summary: 'Нэгэн эмнэлгийн эмч нарын амьдрал, хайр, хариуцлагын тухай цуврал (демо).', dir: ['Демо найруулагч'], cast: [], episodes: [CLIP.e, CLIP.b, CLIP.d] },
 ];
 
@@ -221,6 +223,7 @@ if (!one('SELECT 1 FROM movies LIMIT 1')) {
         m.demo === 0 ? `${m.summary} Blender Foundation-ийн нээлттэй лицензтэй кино.` : `${m.summary} Энэ бол платформын ажиллагааг харуулах ДЕМО бүтээл бөгөөд жишээ видео ашигласан.`,
         m.year, m.country, m.dur, m.age, m.kind || 'movie', m.mn ? 'mn' : 'en', m.mn || 0, m.ai || 0, m.ai_tools || null, m.ai ? 'OD CINEMA демо' : null, m.mncat || null,
         m.premium || 0, m.hue, m.scene, m.license || 'Демо контент', m.demo === 0 ? 0 : 1, '1080p', t, t).lastInsertRowid;
+      if (m.free_eps) run('UPDATE movies SET free_episodes=? WHERE id=?', m.free_eps, id);
       m.g.forEach((g) => run('INSERT INTO movie_genres VALUES (?,?)', id, gid[g]));
       m.dir.forEach((d) => run('INSERT INTO movie_cast(movie_id,person_id,role) VALUES (?,?,?)', id, person(d), 'director'));
       m.cast.forEach((c, k) => run('INSERT INTO movie_cast(movie_id,person_id,role,sort) VALUES (?,?,?,?)', id, person(c), 'actor', k));

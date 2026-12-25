@@ -112,6 +112,8 @@ export async function sendMail(to, subject, text) {
 // ---------- subscriptions ----------
 export const activeSub = (userId) => one("SELECT * FROM user_subscriptions WHERE user_id=? AND status='active' AND expires_at>? ORDER BY expires_at DESC LIMIT 1", userId, now());
 export const hasPremium = (user) => Boolean(user && (can(user, 'premium.bypass') || user.role === 'premium' || activeSub(user.id)));
+// Premium titles are locked for free users, except a series' first m.free_episodes episodes (index = 0-based across seasons).
+export const isLocked = (m, user, index = Infinity) => Boolean(m.is_premium) && index >= (m.free_episodes || 0) && !hasPremium(user);
 export function subscriptionState(user) {
   if (user.status === 'suspended') return { state: 'SUSPENDED' };
   const sub = activeSub(user.id);
@@ -132,7 +134,7 @@ export function card(m) {
   const pub = m.published_at || m.created_at;
   return {
     id: m.id, slug: m.slug, title: m.title, title_en: m.title_en, title_mn: m.title_mn, year: m.year, duration_min: m.duration_min, age_rating: m.age_rating,
-    kind: m.kind, is_premium: !!m.is_premium, is_ai: !!m.is_ai, is_mongolian: !!m.is_mongolian, is_demo: !!m.is_demo, summary: m.summary, country: m.country,
+    kind: m.kind, is_premium: !!m.is_premium, free_episodes: m.is_premium ? m.free_episodes || 0 : 0, is_ai: !!m.is_ai, is_mongolian: !!m.is_mongolian, is_demo: !!m.is_demo, summary: m.summary, country: m.country,
     genres: (m.genre_list || '').split('|').filter(Boolean).map((x) => { const [slug, name] = x.split(':'); return { slug, name }; }),
     rating: m.rating, rating_count: m.rating_count || 0, views: m.views, status: m.status, created_at: m.created_at, published_at: m.published_at,
     is_new: Date.now() - Date.parse(pub) < 14 * 86400000,

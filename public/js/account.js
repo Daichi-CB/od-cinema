@@ -218,7 +218,8 @@ async function upload({ app, query, isCurrent }) {
       <label class="check"><input type="checkbox" name="is_mongolian" ${m ? (m.is_mongolian ? 'checked' : '') : 'checked'}>Монгол кино</label>
       <label class="check"><input type="checkbox" name="is_ai" ${m?.is_ai || query.ai ? 'checked' : ''}>AI-аар бүтээсэн</label>
       <div class="row-2" id="aiFields" ${m?.is_ai || query.ai ? '' : 'hidden'}><label class="field"><span>Бүтээгч</span><input class="input" name="creator_name" value="${v('creator_name', S.me.name)}"></label><label class="field"><span>Ашигласан AI хэрэгслүүд</span><input class="input" name="ai_tools" value="${v('ai_tools')}"></label></div>
-      ${isAdmin ? `<label class="check"><input type="checkbox" name="is_premium" ${m?.is_premium ? 'checked' : ''}>Premium кино (зөвхөн Premium хэрэглэгч үзнэ)</label>` : ''}
+      ${isAdmin ? `<label class="check"><input type="checkbox" name="is_premium" ${m?.is_premium ? 'checked' : ''}>Premium кино (зөвхөн Premium хэрэглэгч үзнэ)</label>
+      <label class="field"><span>Үнэгүй ангийн тоо (цувралд: эхний N анги бүх хэрэглэгчид үнэгүй, үлдсэн нь Premium)</span><input class="input" type="number" name="free_episodes" min="0" max="500" value="${m?.free_episodes || 0}" style="max-width:140px"></label>` : ''}
     </div>
     <div class="panel" style="margin-top:16px"><h3 style="margin-bottom:14px">2. Файлууд</h3>
       ${files?.videos?.length ? `<div class="table-wrap" style="margin-bottom:14px"><table class="t"><tr><th>Төрөл</th><th>Хэмжээ</th><th>Боловсруулалт</th><th></th></tr>${files.videos.map((x) => `<tr><td>${x.kind === 'trailer' ? 'Trailer' : x.episode_id ? `Анги #${x.episode_id}` : 'Үндсэн видео'}</td><td>${x.size ? fmtSize(x.size) : x.source}</td><td><span class="status ${x.hls_status}">${STATUS_MN[x.hls_status] || x.hls_status}</span>${x.error ? `<div class="small muted">${esc(x.error)}</div>` : ''}</td><td><button type="button" class="btn btn-sm btn-ghost" data-delvid="${x.id}">${ic('trash-2')}</button></td></tr>`).join('')}</table></div>` : ''}
@@ -273,7 +274,7 @@ async function upload({ app, query, isCurrent }) {
     if (!f.rights_confirmed.checked) return (msg.innerHTML = '<div class="err">Эрхийн баталгаажуулалтыг зөвшөөрнө үү.</div>');
     if (submit && !m && !fields.video.id) return (msg.innerHTML = '<div class="err">Шалгалтад илгээхийн тулд видео файл байршуулна уу.</div>');
     const body = Object.fromEntries(['title', 'title_mn', 'title_en', 'summary', 'description', 'spoiler', 'keywords', 'year', 'country', 'duration_min', 'directors', 'cast', 'age_rating', 'kind', 'language', 'quality', 'mn_category', 'license', 'creator_name', 'ai_tools', 'trailer_url'].map((k) => [k, f[k]?.value ?? '']));
-    Object.assign(body, { is_mongolian: f.is_mongolian.checked, is_ai: f.is_ai.checked, is_premium: f.is_premium?.checked, genres: $$('[data-g].on', f).map((x) => x.dataset.g), rights_confirmed: true, submit,
+    Object.assign(body, { is_mongolian: f.is_mongolian.checked, is_ai: f.is_ai.checked, is_premium: f.is_premium?.checked, free_episodes: f.free_episodes ? Number(f.free_episodes.value) || 0 : undefined, genres: $$('[data-g].on', f).map((x) => x.dataset.g), rights_confirmed: true, submit,
       video_upload: fields.video.id || undefined, poster_upload: fields.poster.id || undefined, backdrop_upload: fields.backdrop.id || undefined, trailer_upload: fields.trailer.id || undefined,
       subtitles: [fields.subMn.id && { upload_id: fields.subMn.id, lang: 'mn', label: 'Монгол' }, fields.subEn.id && { upload_id: fields.subEn.id, lang: 'en', label: 'English' }].filter(Boolean) });
     $$('[data-submit]').forEach((x) => (x.disabled = true));
